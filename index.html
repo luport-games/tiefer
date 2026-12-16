@@ -16,14 +16,14 @@ if(/^https?:$/.test(location.protocol))location.replace(location.origin+'/#tiefe
 <link rel="stylesheet" href="detail-base.css">
 <style>
 :root{
-  --neon:#ffc24a;          /* Tiefer gold (start button in the game) */
-  --neon-2:#7cf9d6;        /* bioluminescent teal */
-  --neon-soft:rgba(255,194,74,.12);
+  --neon:#3fe0a0;          /* sea green, same as the card on games.luport.de */
+  --neon-2:#9ff5cf;        /* lighter sea green */
+  --neon-soft:rgba(63,224,160,.12);
 }
-.repolink:hover{border-color:rgba(255,194,74,.45)}
+.repolink:hover{border-color:rgba(63,224,160,.45)}
 
 /* big play button, right under the intro */
-.bigrepo{display:inline-flex;align-items:center;gap:11px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#2a1700;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s;cursor:pointer}
+.bigrepo{display:inline-flex;align-items:center;gap:11px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#03201a;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s;cursor:pointer}
 .bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}
 .bigrepo svg{width:18px;height:18px;fill:currentColor}
 .bigrepo.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
@@ -32,7 +32,7 @@ if(/^https?:$/.test(location.protocol))location.replace(location.origin+'/#tiefe
 
 /* terminal window (demo and controls) */
 .terminal{border:1px solid var(--line-strong);border-radius:14px;background:#020306;overflow:hidden;box-shadow:0 20px 60px -40px var(--neon)}
-.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(255,194,74,.03)}
+.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(63,224,160,.03)}
 .terminal .bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-faint);display:inline-block}
 .terminal .bar i:nth-child(1){background:var(--danger)}
 .terminal .bar i:nth-child(2){background:#ffce5d}
@@ -69,11 +69,11 @@ if(/^https?:$/.test(location.protocol))location.replace(location.origin+'/#tiefe
 /* 04 threats */
 .auto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
 .auto{border:1px solid var(--line-strong);border-radius:14px;padding:18px 20px;background:var(--panel);backdrop-filter:blur(7px);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
-.auto:hover{transform:translateY(-3px);border-color:rgba(255,194,74,.4);box-shadow:0 14px 40px -22px rgba(255,194,74,.5)}
+.auto:hover{transform:translateY(-3px);border-color:rgba(63,224,160,.4);box-shadow:0 14px 40px -22px rgba(63,224,160,.5)}
 .auto h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.auto h3 .k{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:#2a1700;background:var(--neon);border-radius:6px;padding:2px 8px;letter-spacing:.04em}
-.auto.good{border-color:rgba(124,249,214,.35)}
-.auto.good h3 .k{background:var(--neon-2);color:#03201a}
+.auto h3 .k{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:#03201a;background:var(--neon);border-radius:6px;padding:2px 8px;letter-spacing:.04em}
+.auto.good{border-color:rgba(255,194,74,.4)}
+.auto.good h3 .k{background:#ffc24a;color:#2a1700}
 .auto p{margin:0;color:var(--ink-dim);font-size:14px}
 
 /* 05 fish + levels */
