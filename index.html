@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=' js';</script>
+<script>
+/* Luport: framed -> the start page brings the navigation, so hide the own one (class "embedded");
+   opened directly -> open this page in the start page viewer (<origin>/#tiefer) */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.className+=' embedded';return;}
+var q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)try{localStorage.setItem('luport-lang',q[1]);}catch(e){}
+if(/^https?:$/.test(location.protocol))location.replace(location.origin+'/#tiefer');})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiefer — Browserspiel / browser game</title>
+<meta name="description" content="Tiefer — a small fish, a very deep sea. A dive-and-dodge browser game by Luport, playable right on this page (DE/EN).">
+<link rel="stylesheet" href="detail-base.css">
+<style>
+:root{
+  --neon:#ffc24a;          /* Tiefer gold (start button in the game) */
+  --neon-2:#7cf9d6;        /* bioluminescent teal */
+  --neon-soft:rgba(255,194,74,.12);
+}
+.repolink:hover{border-color:rgba(255,194,74,.45)}
+
+/* big play button, right under the intro */
+.bigrepo{display:inline-flex;align-items:center;gap:11px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#2a1700;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s;cursor:pointer}
+.bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}
+.bigrepo svg{width:18px;height:18px;fill:currentColor}
+.bigrepo.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
+.bigrepo.ghost:hover{color:var(--neon);border-color:var(--neon)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+
+/* terminal window (demo and controls) */
+.terminal{border:1px solid var(--line-strong);border-radius:14px;background:#020306;overflow:hidden;box-shadow:0 20px 60px -40px var(--neon)}
+.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(255,194,74,.03)}
+.terminal .bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-faint);display:inline-block}
+.terminal .bar i:nth-child(1){background:var(--danger)}
+.terminal .bar i:nth-child(2){background:#ffce5d}
+.terminal .bar i:nth-child(3){background:var(--neon-2)}
+.terminal .bar .ttl{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.terminal pre{margin:0;padding:18px 18px 20px;font-size:13.5px;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:pre}
+.terminal .pr{color:var(--neon);user-select:none}
+.terminal .cm{color:var(--ink-faint)}
+.terminal .hl{color:#eaeff4;font-weight:700}
+
+/* 01 demo: the game itself */
+.demo{margin-top:8px;box-shadow:0 30px 90px -40px var(--neon)}
+/* height from the width, never from vh: a host frame that grows with its content would otherwise grow forever */
+.demo iframe{display:block;width:100%;aspect-ratio:16/10;min-height:480px;max-height:720px;height:auto;border:0;background:#020a18}
+.demo .bar .live{margin-left:auto;font-size:11px;color:var(--neon-2);letter-spacing:.06em}
+.demo-cap{font-size:12px;color:var(--ink-faint);margin:12px 0 0}
+
+/* controls */
+.install{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:6px}
+.install .note{font-size:14px;color:var(--ink-dim)}
+.install .note h3{margin-top:0}
+.install .reqs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.install .reqs span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--neon);border:1px solid var(--line-strong);border-radius:6px;padding:5px 10px;background:var(--neon-soft)}
+@media (max-width:640px){.install{grid-template-columns:1fr}}
+
+/* 03 zones: depth ladder */
+.zones{display:grid;gap:8px;margin-top:8px}
+.zone{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;align-items:center}
+.zone .m{font-size:12px;color:var(--ink-faint);text-align:right}
+.zone .z{border-radius:10px;padding:12px 16px;color:#eef6f8;border:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+.zone .z b{font-weight:700}
+.zone .z span{font-size:13px;color:rgba(234,252,255,.72)}
+
+/* 04 threats */
+.auto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
+.auto{border:1px solid var(--line-strong);border-radius:14px;padding:18px 20px;background:var(--panel);backdrop-filter:blur(7px);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+.auto:hover{transform:translateY(-3px);border-color:rgba(255,194,74,.4);box-shadow:0 14px 40px -22px rgba(255,194,74,.5)}
+.auto h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auto h3 .k{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:#2a1700;background:var(--neon);border-radius:6px;padding:2px 8px;letter-spacing:.04em}
+.auto.good{border-color:rgba(124,249,214,.35)}
+.auto.good h3 .k{background:var(--neon-2);color:#03201a}
+.auto p{margin:0;color:var(--ink-dim);font-size:14px}
+
+/* 05 fish + levels */
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
+.compare .card{border-radius:14px;padding:20px 22px;border:1px solid var(--line-strong);background:var(--panel)}
+.compare .card h4{font-family:ui-monospace,monospace;margin:0 0 8px;font-size:16px;color:var(--neon)}
+.compare .card p{margin:0;color:var(--ink-dim);font-size:14px}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+.recs{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.recs span{font-size:13px;color:var(--ink-dim);border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.recs b{color:var(--neon-2)}
+</style>
+</head>
+<body>
+<canvas id="synapse"></canvas>
+
+<header>
+  <div class="wrap">
+    <div class="topbar reveal">
+      <a class="brand" id="home" href="https://luport.de/" target="_top"><span class="dot" aria-hidden="true"></span> Luport</a>
+      <div class="right">
+        <div class="langtoggle" role="group" aria-label="Language">
+          <button id="btn-de" type="button" aria-pressed="false">DE</button>
+          <button id="btn-en" type="button" aria-pressed="true">EN</button>
+        </div>
+        <a class="repolink" href="#demo" aria-label="Play Tiefer">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+          <span>Play</span>
+        </a>
+      </div>
+    </div>
+
+    <p class="eyebrow reveal" data-lang="de">Browserspiel · direkt hier spielbar</p>
+    <p class="eyebrow reveal" data-lang="en">Browser game · playable right here</p>
+
+    <h1 class="hero reveal">
+      <span data-lang="de">Tauch · Weich aus · <span class="accent">Tiefer</span></span>
+      <span data-lang="en">Dive · Dodge · <span class="accent">Deeper</span></span>
+    </h1>
+
+    <p class="hero-sub reveal" data-lang="de">
+      <b>Tiefer</b> ist ein kleines Tauchspiel: Ein Fisch sinkt durch ein sehr tiefes Meer, von der
+      sonnigen Riffkante bis in die Hadal-Zone. Die Strömung zieht dich immer schneller nach unten,
+      du weichst Quallen, Haien, Minen und U-Booten aus. Wie weit kommst du runter?
+    </p>
+    <p class="hero-sub reveal" data-lang="en">
+      <b>Tiefer</b> (German for “deeper”) is a small diving game: a fish sinks through a very deep sea,
+      from the sunlit reef down to the hadal zone. The current pulls you down faster and faster while you
+      dodge jellyfish, sharks, mines and submarines. How far down can you get?
+    </p>
+
+    <div class="cta-row reveal">
+      <a class="bigrepo" href="#demo" id="play">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .77-.42l9 5.5a.5.5 0 0 1 0 .84l-9 5.5A.5.5 0 0 1 3 13.5v-11Z"/></svg>
+        <span data-lang="de">Jetzt spielen</span><span data-lang="en">Play now</span>
+      </a>
+      <button class="bigrepo ghost" type="button" id="full" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4v1.5H3.5V6H2Zm8-4h4v4h-1.5V3.5H10V2ZM2 10h1.5v2.5H6V14H2v-4Zm10.5 2.5V10H14v4h-4v-1.5h2.5Z"/></svg>
+        <span data-lang="de">Vollbild</span><span data-lang="en">Fullscreen</span>
+      </button>
+    </div>
+
+    <div class="meta-row reveal">
+      <span class="tag">// browser</span>
+      <span class="tag">// endless dive</span>
+      <span class="tag">// keyboard · touch</span>
+      <span class="tag">// no download</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 1. DEMO -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">01</span>
+      <h2 data-lang="de">Demo: direkt hier spielen</h2>
+      <h2 data-lang="en">Demo: play right here</h2>
+    </div>
+    <p class="reveal" data-lang="de">Fisch und Stufe wählen, dann <b>Abtauchen</b>. Einmal ins Spiel klicken, damit die Tastatur ankommt.</p>
+    <p class="reveal" data-lang="en">Pick a fish and a difficulty, then hit <b>Abtauchen</b> (dive). Click into the game once so it receives the keyboard. The game itself speaks German.</p>
+    <div class="terminal demo reveal">
+      <div class="bar"><i></i><i></i><i></i><span class="ttl">tiefer — game</span><span class="live">● live</span></div>
+      <iframe id="game" src="game/" title="Tiefer – game" allow="fullscreen; autoplay" allowfullscreen></iframe>
+    </div>
+    <p class="demo-cap" data-lang="de">Fisch, Stufe und Rekorde bleiben nur in diesem Browser gespeichert.</p>
+    <p class="demo-cap" data-lang="en">Fish, difficulty and records are only stored in this browser.</p>
+  </div>
+</section>
+
+<!-- 2. CONTROLS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">02</span>
+      <h2 data-lang="de">Steuerung</h2>
+      <h2 data-lang="en">Controls</h2>
+    </div>
+    <div class="install">
+      <div class="terminal reveal">
+        <div class="bar"><i></i><i></i><i></i><span class="ttl">controls</span></div>
+        <pre data-lang="de"><span class="cm"># 1 · seitlich steuern</span>
+<span class="pr">&gt;</span> <span class="hl">← →</span>  oder  <span class="hl">A D</span>
+
+<span class="cm"># 2 · bremsen / Schub</span>
+<span class="pr">&gt;</span> <span class="hl">↑ ↓</span>  oder  <span class="hl">W S</span>
+
+<span class="cm"># 3 · Pause</span>
+<span class="pr">&gt;</span> <span class="hl">P</span>    oder  <span class="hl">Esc</span></pre>
+        <pre data-lang="en"><span class="cm"># 1 · steer sideways</span>
+<span class="pr">&gt;</span> <span class="hl">← →</span>  or  <span class="hl">A D</span>
+
+<span class="cm"># 2 · brake / boost</span>
+<span class="pr">&gt;</span> <span class="hl">↑ ↓</span>  or  <span class="hl">W S</span>
+
+<span class="cm"># 3 · pause</span>
+<span class="pr">&gt;</span> <span class="hl">P</span>    or  <span class="hl">Esc</span></pre>
+      </div>
+      <div class="note reveal" data-lang="de">
+        <h3>Ein Finger reicht auch</h3>
+        <div class="reqs"><span>kein Download</span><span>Tasten oder Touch</span><span>Desktop · Mobil</span></div>
+        <p>Auf dem Handy den Finger aufs Wasser legen und ziehen: seitlich lenkst du, nach oben bremst du, nach unten gibst du Schub. Mit Bremsen gewinnst du Zeit, mit Schub Meter.</p>
+      </div>
+      <div class="note reveal" data-lang="en">
+        <h3>One finger is enough</h3>
+        <div class="reqs"><span>no download</span><span>keys or touch</span><span>desktop · mobile</span></div>
+        <p>On a phone, put a finger on the water and drag: sideways steers, up brakes, down boosts. Braking buys you time, boosting buys you metres.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ZONES -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">03</span>
+      <h2 data-lang="de">Fünf Zonen bis zum Grund</h2>
+      <h2 data-lang="en">Five zones to the bottom</h2>
+    </div>
+    <p class="reveal" data-lang="de">Mit jeder Zone wird es dunkler. Unten leuchtet nur noch, was dich fressen will, und dein eigener Schein.</p>
+    <p class="reveal" data-lang="en">Every zone is darker than the last. Down there the only light comes from what wants to eat you, and from your own glow.</p>
+    <div class="zones reveal" id="zones"></div>
+  </div>
+</section>
+
+<!-- 4. THREATS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">04</span>
+      <h2 data-lang="de">Was dir begegnet</h2>
+      <h2 data-lang="en">What you'll meet</h2>
+    </div>
+    <div class="auto-grid reveal" id="threats"></div>
+  </div>
+</section>
+
+<!-- 5. FISH + LEVELS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">05</span>
+      <h2 data-lang="de">Drei Fische, drei Stufen</h2>
+      <h2 data-lang="en">Three fish, three levels</h2>
+    </div>
+    <div class="compare">
+      <div class="card reveal"><h4>Anemo</h4>
+        <p data-lang="de">Orange mit weißen Streifen, der Klassiker vom Riff.</p>
+        <p data-lang="en">Orange with white stripes, the reef classic.</p></div>
+      <div class="card reveal"><h4>Doris</h4>
+        <p data-lang="de">Königsblau mit gelbem Schwanz und großen Augen.</p>
+        <p data-lang="en">Royal blue with a yellow tail and big eyes.</p></div>
+      <div class="card reveal"><h4>Glubschi</h4>
+        <p data-lang="de">Ein Kugelfisch, der sich bei jedem Treffer stachelig aufbläst.</p>
+        <p data-lang="en">A pufferfish that blows up all spiky whenever it gets hit.</p></div>
+    </div>
+    <div class="why reveal">
+      <span class="lbl" data-lang="de">Stufen</span>
+      <span class="lbl" data-lang="en">Levels</span>
+      <p data-lang="de"><b>Leicht</b>: 5 Leben, gemächliche Strömung · <b>Normal</b>: 3 Leben · <b>Schwer</b>: 2 Leben, starker Sog, volles Meer. Jede Stufe hat ihren eigenen Rekord.</p>
+      <p data-lang="en"><b>Easy</b>: 5 lives, gentle current · <b>Normal</b>: 3 lives · <b>Hard</b>: 2 lives, strong pull, crowded sea. Each level keeps its own record.</p>
+    </div>
+    <div class="recs reveal" id="recs"></div>
+  </div>
+</section>
+
+<div class="closer wrap reveal">
+  <p data-lang="de">Ein kleiner Fisch. Ein sehr tiefes Meer. <span class="em">Wie weit kommst du runter?</span></p>
+  <p data-lang="en">A small fish. A very deep sea. <span class="em">How far down can you get?</span></p>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-lang="de">Tiefer von Luport · Browserspiel ohne Download<br>Diese Seite, das Spiel und ihr Code: Alle Rechte vorbehalten.</p>
+    <p data-lang="en">Tiefer by Luport · browser game, no download<br>This page, the game and their code: All rights reserved.</p>
+    <p class="legal-links"><span data-lang="de"><a href="https://games.luport.de/de/impressum/">Impressum</a> · <a href="https://games.luport.de/de/datenschutz/">Datenschutz</a></span><span data-lang="en"><a href="https://games.luport.de/impressum/">Legal notice</a> · <a href="https://games.luport.de/privacy/">Privacy</a></span></p>
+  </div>
+</footer>
+
+<script>
+var LANG='en';
+function setLang(l){
+  var de=l==='de';LANG=l;
+  document.documentElement.lang=l;
+  document.getElementById('btn-de').setAttribute('aria-pressed',de);
+  document.getElementById('btn-en').setAttribute('aria-pressed',!de);
+}
+/* language: ?lang=de|en wins (the overview adds it), otherwise the browser language */
+(function(){
+  var q=/[?&]lang=(de|en)\b/.exec(location.search);
+  var ls=null;try{ls=localStorage.getItem('luport-lang');}catch(e){}
+  setLang(q?q[1]:(ls==='de'||ls==='en'?ls:(/^de\b/i.test(navigator.language||'')?'de':'en')));
+  /* framed: the start page tells us the language */
+  window.addEventListener('message',function(e){if(e.data&&e.data.type==='luport:lang'&&(e.data.lang==='de'||e.data.lang==='en'))setLang(e.data.lang);});
+  document.getElementById('btn-de').addEventListener('click',function(){setLang('de');});
+  document.getElementById('btn-en').addEventListener('click',function(){setLang('en');});
+})();
+
+/* zones, threats, records */
+(function(){
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function both(de,en){return '<span data-lang="de">'+esc(de)+'</span><span data-lang="en">'+esc(en)+'</span>';}
+  var Z=[
+    ['0 m','Sonnenzone','Sunlight zone','Riffe, Korallen, Fischschwärme','reefs, coral, schools of fish','#2399bb'],
+    ['200 m','Dämmerzone','Twilight zone','das Licht wird blau und knapp','light turns blue and scarce','#0f6592'],
+    ['1,000 m','Mitternachtszone','Midnight zone','nur noch Biolumineszenz','bioluminescence only','#08365f'],
+    ['3,000 m','Abgrund','Abyss','leuchtende Wände, Riesenkalmare','glowing walls, giant squid','#051c39'],
+    ['6,000 m','Hadal-Zone','Hadal zone','so tief kommt kaum jemand','hardly anyone gets this deep','#020b19']
+  ];
+  document.getElementById('zones').innerHTML=Z.map(function(z,i){
+    return '<div class="zone"><span class="m">'+esc(z[0])+'</span><div class="z" style="background:'+z[5]+';margin-left:'+(i*3)+'%"><b>'+both(z[1],z[2])+'</b>'+both(z[3],z[4])+'</div></div>';
+  }).join('');
+  var T=[
+    ['0 m','Fischschwärme','Schools of fish','Sehen harmlos aus, sind aber im Weg.','Look harmless, but they are in the way.'],
+    ['0 m','Treibender Müll','Drifting trash','Tüten, Dosen, Flaschen, sogar Reifen.','Bags, cans, bottles, even tyres.'],
+    ['100 m','Quallen','Jellyfish','Pulsieren nach oben, die Tentakel zählen mit.','Pulse upwards, and the tentacles count too.'],
+    ['250 m','Barrakudas','Barracudas','Schnell und quer durchs Bild.','Fast, straight across the screen.'],
+    ['300 m','Seeminen','Sea mines','Ein rotes ! warnt vorher. Kosten 2 Leben.','A red ! warns you first. They cost 2 lives.'],
+    ['500 m','Haie','Sharks','Steuern auf deine Höhe zu.','Steer towards your depth.'],
+    ['800 m','U-Boote','Submarines','Sonar kündigt sie an, der Scheinwerfer blendet.','Sonar announces them, the searchlight dazzles.'],
+    ['1,200 m','Anglerfische','Anglerfish','Locken mit Licht und schnappen zu.','Lure you with light, then snap.'],
+    ['2,200 m','Riesenkalmare','Giant squid','Schießen per Rückstoß nach oben.','Jet upwards by recoil.'],
+    ['∞','Perlen','Pearls','Ein Leben zurück oder 7 s Schild.','One life back or a 7 s shield.',1]
+  ];
+  document.getElementById('threats').innerHTML=T.map(function(t){
+    return '<div class="auto'+(t[5]?' good':'')+'"><h3><span class="k">'+(t[5]?'':'≥ ')+esc(t[0])+'</span>'+both(t[1],t[2])+'</h3><p>'+both(t[3],t[4])+'</p></div>';
+  }).join('');
+  var recs=document.getElementById('recs');
+  function get(k){try{var v=localStorage.getItem(k);return v===null?0:Number(JSON.parse(v))||0;}catch(e){return 0;}}
+  function draw(){
+    var L=[['leicht','Leicht','Easy'],['normal','Normal','Normal'],['schwer','Schwer','Hard']];
+    var any=false,h=L.map(function(l){var v=get('tiefer.best.'+l[0]);if(v)any=true;
+      return '<span>'+both('Rekord '+l[1],l[2]+' record')+': <b>'+(v?Math.round(v).toLocaleString('de-DE')+' m':'–')+'</b></span>';}).join('');
+    recs.innerHTML=any?h:'';
+  }
+  draw();addEventListener('storage',draw);setInterval(draw,4000);
+})();
+
+/* play / fullscreen */
+(function(){
+  var g=document.getElementById('game'),full=document.getElementById('full');
+  document.getElementById('play').addEventListener('click',function(){setTimeout(function(){try{g.focus();g.contentWindow.focus();}catch(e){}},500);});
+  if(document.fullscreenEnabled&&g.requestFullscreen){
+    full.hidden=false;
+    full.addEventListener('click',function(){var p=g.requestFullscreen();if(p&&p.then)p.then(function(){try{g.contentWindow.focus();}catch(e){}},function(){full.hidden=true;});});
+  }
+})();
+
+/* reveal on scroll */
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+/* drifting points background, in the bioluminescent teal of the deep */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var c=document.getElementById('synapse'),x=c.getContext('2d');
+  var DPR=Math.min(window.devicePixelRatio||1,2),W,H,nodes=[],mx=-9999,my=-9999;
+  function resize(){
+    W=c.width=innerWidth*DPR;H=c.height=innerHeight*DPR;
+    c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+    var n=Math.min(46,Math.floor(innerWidth/34));nodes=[];
+    for(var i=0;i<n;i++){
+      nodes.push({px:Math.random()*W,py:Math.random()*H,
+        vx:(Math.random()-.5)*.22*DPR,vy:(Math.random()-.5)*.22*DPR,r:(Math.random()*1.6+.6)*DPR});
+    }
+  }
+  resize();addEventListener('resize',resize);
+  addEventListener('mousemove',function(e){mx=e.clientX*DPR;my=e.clientY*DPR;});
+  addEventListener('mouseout',function(){mx=-9999;my=-9999;});
+  function frame(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];n.px+=n.vx;n.py+=n.vy;
+      if(n.px<0||n.px>W)n.vx*=-1;
+      if(n.py<0||n.py>H)n.vy*=-1;
+      for(var j=i+1;j<nodes.length;j++){
+        var m=nodes[j],dx=n.px-m.px,dy=n.py-m.py,d=Math.hypot(dx,dy);
+        if(d<150*DPR){
+          x.strokeStyle='rgba(124,249,214,'+(0.1*(1-d/(150*DPR)))+')';
+          x.lineWidth=1;x.beginPath();x.moveTo(n.px,n.py);x.lineTo(m.px,m.py);x.stroke();
+        }
+      }
+      var ddc=Math.hypot(n.px-mx,n.py-my);
+      var near=ddc<200*DPR?(1-ddc/(200*DPR)):0;
+      x.fillStyle='rgba(124,249,214,'+(0.22+near*0.7)+')';
+      x.beginPath();x.arc(n.px,n.py,n.r+near*1.4*DPR,0,6.2832);x.fill();
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){frame();}else{requestAnimationFrame(frame);}
+})();
+</script>
+
+</body>
+</html>
