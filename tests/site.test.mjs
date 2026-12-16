@@ -84,3 +84,10 @@ test('game fonts: Fraunces and Figtree served from game/fonts with their OFL tex
   for (const f of ['fraunces.woff2', 'fraunces-italic.woff2', 'figtree.woff2']) assert.ok(game.includes('url(fonts/' + f + ')'), f);
   assert.match(read('game/fonts/OFL-Fraunces.txt'), /SIL Open Font License, Version 1\.1/);
 });
+
+test('Kopf: Schlagwörter (meta-row) stehen über den Buttons', () => {
+  const h = html;
+  const head = h.slice(h.indexOf('<header'), h.indexOf('</header>'));
+  assert.ok(head.includes('class="meta-row') && head.includes('class="cta-row'));
+  assert.ok(head.indexOf('class="meta-row') < head.indexOf('class="cta-row'));
+});
