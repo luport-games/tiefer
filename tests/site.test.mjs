@@ -76,3 +76,11 @@ test('footer links to the central legal pages; all rights reserved', () => {
   assert.match(html, /All rights reserved/);
   assert.ok(!existsSync(join(root, 'LICENSE')));
 });
+
+test('game fonts: Fraunces and Figtree served from game/fonts with their OFL texts', () => {
+  for (const f of ['fraunces.woff2', 'fraunces-italic.woff2', 'figtree.woff2', 'OFL-Fraunces.txt', 'OFL-Figtree.txt']) {
+    assert.ok(existsSync(join(root, 'game/fonts', f)), f);
+  }
+  for (const f of ['fraunces.woff2', 'fraunces-italic.woff2', 'figtree.woff2']) assert.ok(game.includes('url(fonts/' + f + ')'), f);
+  assert.match(read('game/fonts/OFL-Fraunces.txt'), /SIL Open Font License, Version 1\.1/);
+});

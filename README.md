@@ -4,6 +4,7 @@ Browserspiel „Tiefer“ mit Projektseite, zweisprachig DE/EN (das Spiel selbst
 
 - `index.html` + `detail-base.css`: Projektseite im Stil der übrigen Luport-Games-Seiten; Abschnitt 01 ist die spielbare Demo.
 - `game/index.html`: das Spiel (Canvas, Web Audio, alles in einer Datei). Fisch, Stufe, Ton und Rekorde liegen nur im `localStorage` des Browsers (`tiefer.*`).
+- Schriften: Fraunces und Figtree liegen als WOFF2 unter `game/fonts/` (Latin-Teilmenge, variabel). Sie stehen unter der SIL Open Font License 1.1, die Lizenztexte liegen daneben (`OFL-*.txt`); die Rechte-Angabe unten gilt nicht für die Schriften.
 - Sprache: `?lang=de` oder `?lang=en`, sonst gespeicherte Wahl oder Browsersprache. Eingebettet folgt die Seite der Sprache der Startseite.
 - Direkt aufgerufen öffnet sich die Seite im Viewer von https://games.luport.de/ (`/#tiefer`).
 - Vorgesehen als GitHub Project Page unter https://games.luport.de/tiefer/ (relative Pfade, keine CNAME-Datei).
